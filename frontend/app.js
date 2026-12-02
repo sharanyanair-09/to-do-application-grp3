@@ -3,7 +3,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const STORE_KEY = 'daymark.tasks.v1';
 const META_KEY = 'daymark.meta.v1';
-const API_DEFAULT = 'https://to-do-application-backend-kgul.onrender.com/api';
+const API_DEFAULT = window.TODO_API_BASE || 'http://localhost:5000/api';
 const CATEGORIES = [
   { name: 'Work', color: '#8bac43', bg: '#edf2df' },
   { name: 'Personal', color: '#cb835f', bg: '#f7ebe4' },
@@ -80,7 +80,7 @@ function renderAdminProfile(){const user=session?.user||{},joined=user.createdAt
 async function loadAdmin(){const result=await api('/admin/dashboard');if(!result||!Array.isArray(result.users))throw new Error('The dashboard response did not include a users list.');adminData=result;renderAdmin();}function renderAdminError(message){renderAuth(`Could not load admin workspace: ${message}`);}
 function render() {
   if(!session){renderAuth();return;}
-  meta.apiBase=meta.apiBase||API_DEFAULT;meta.token=session.token;
+  meta.apiBase=API_DEFAULT;meta.token=session.token;
   if(session.user?.role==='admin'){renderAdmin();return;}
   $('.app-shell').hidden=false;$('#auth-screen').hidden=true;$('#admin-screen').hidden=true;
   $('#utility-page')?.remove();
@@ -153,7 +153,7 @@ $('#search-input').addEventListener('input',e=>search(e.target.value));$('#searc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal(false);$('#search-modal').classList.remove('open');$('#detail-modal').classList.remove('open');$('#sidebar').classList.remove('open');}if((e.key==='n'||e.key==='N')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openEditor();}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#search-modal').classList.add('open');$('#search-input').focus();search();}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.clickable-user-row')){e.preventDefault();e.target.closest('.clickable-user-row').click();}});
 document.addEventListener('click',e=>{if(e.target.closest('#sync-button'))syncAll();if(e.target.closest('#save-profile')){meta.name=$('#profile-name').value.trim()||'Tanvi Sharma';save();render();toast('Profile updated');}});
-if(session){meta.apiBase=meta.apiBase||API_DEFAULT;meta.token=session.token;meta.name=session.user?.name||meta.name;if(session.user?.role==='admin'){loadAdmin().catch(error=>renderAdminError(error.message));}else{tasks=JSON.parse(localStorage.getItem(`daymark.tasks.${session.user.id}`)||'[]');render();api('/tasks').then(remote=>{const cached=new Map(tasks.map(t=>[String(t.id),t]));tasks=(remote||[]).map(item=>taskFromApi(item,cached.get(String(item._id))));save();render();}).catch(error=>{if(error.message.includes('token')||error.message.includes('Authentication')){localStorage.removeItem('daymark.session.v1');session=null;renderAuth('Your session has expired. Please sign in again.');}else toast(`Could not refresh tasks: ${error.message}`);});}}else render();
+if(session){meta.apiBase=API_DEFAULT;meta.token=session.token;meta.name=session.user?.name||meta.name;if(session.user?.role==='admin'){loadAdmin().catch(error=>renderAdminError(error.message));}else{tasks=JSON.parse(localStorage.getItem(`daymark.tasks.${session.user.id}`)||'[]');render();api('/tasks').then(remote=>{const cached=new Map(tasks.map(t=>[String(t.id),t]));tasks=(remote||[]).map(item=>taskFromApi(item,cached.get(String(item._id))));save();render();}).catch(error=>{if(error.message.includes('token')||error.message.includes('Authentication')){localStorage.removeItem('daymark.session.v1');session=null;renderAuth('Your session has expired. Please sign in again.');}else toast(`Could not refresh tasks: ${error.message}`);});}}else render();
 // AI Task Planner - Generate plan with Gemini
 $('#ai-planner-form').addEventListener('submit', async (e) => {
   e.preventDefault();
