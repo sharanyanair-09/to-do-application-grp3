@@ -3,6 +3,15 @@ import Task from '../models/Task.js';
 
 const TASK_STATUSES = ['Pending', 'In Progress', 'Completed'];
 const TASK_PRIORITIES = ['low', 'medium', 'high'];
+const TASK_DIFFICULTIES = ['easy', 'medium', 'hard'];
+
+function validDifficulty(value) {
+  return value === undefined || value === null || value === '' || TASK_DIFFICULTIES.includes(value);
+}
+
+function normalizeDifficulty(value) {
+  return value === undefined || value === null || value === '' ? null : value;
+}
 
 function validDueDate(value) {
   if (value === '' || value === undefined) return true;
@@ -35,6 +44,7 @@ export async function createTask(req, res) {
   const description = body.description === undefined ? '' : body.description;
   const dueDate = body.dueDate === undefined ? '' : body.dueDate;
   const priority = body.priority === undefined ? 'medium' : body.priority;
+  const difficulty = normalizeDifficulty(body.difficulty);
   const category = body.category === undefined ? 'Personal' : body.category;
   const important = body.important === undefined ? false : body.important;
   const hasStatus = Object.prototype.hasOwnProperty.call(body, 'status');
@@ -46,6 +56,7 @@ export async function createTask(req, res) {
     typeof description !== 'string' ||
     !validDueDate(dueDate) ||
     !TASK_PRIORITIES.includes(priority) ||
+    !validDifficulty(body.difficulty) ||
     typeof category !== 'string' ||
     !category.trim() ||
     typeof important !== 'boolean' ||
@@ -76,6 +87,7 @@ export async function createTask(req, res) {
     description,
     dueDate,
     priority,
+    difficulty,
     category: category.trim(),
     important,
     status,
@@ -156,6 +168,16 @@ export async function updateTask(req, res) {
       return res.status(400).json({ success: false, message: 'Priority must be low, medium, or high' });
     }
     updates.priority = body.priority;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'difficulty')) {
+    if (!validDifficulty(body.difficulty)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Difficulty must be easy, medium, hard, or empty'
+      });
+    }
+    updates.difficulty = normalizeDifficulty(body.difficulty);
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'category')) {
