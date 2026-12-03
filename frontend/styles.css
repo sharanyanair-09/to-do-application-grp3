@@ -97,3 +97,25 @@
     padding: 16px;
   }
 }
+
+/* Smart task assessment highlights */
+.task-row.urgent{position:relative;border-left:4px solid var(--coral);background:#fdf3f0}
+.task-row.overdue-row{position:relative;border-left:4px solid #c93a3a;background:#fdece7}
+.task-row.urgent.overdue-row{border-left-color:#c93a3a}
+.task-row.urgent .task-title{font-weight:700}
+.task-row.overdue-row .task-title{font-weight:700}
+.task-date.overdue{color:#c93a3a;font-weight:700}
+.overdue-tag{font-size:10px;font-weight:700;color:#c93a3a;background:#fdece7;border:1px solid #f0795c;padding:1px 6px;border-radius:8px;margin-left:6px}
+.assessment-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:var(--white);margin-left:8px}
+.assessment-chip .score{font-weight:800}
+.assessment-chip.urgent{color:#c93a3a;border-color:#f0795c;background:#fdf3f0}
+.assessment-chip.completed{color:var(--muted);border-color:var(--line);background:var(--paper)}
+.urgent-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#c93a3a;background:#fdf3f0;border:1px solid #f0795c;padding:1px 6px;border-radius:8px;margin-left:6px}
+body.dark-mode .task-row.urgent{background:#2a1c18}
+body.dark-mode .task-row.overdue-row{background:#2a1c18}
+body.dark-mode .task-row.urgent.overdue-row{background:#2d1b18}
+body.dark-mode .overdue-tag{color:#edaa9b;border-color:#b85a4b;background:#2d1b18}
+body.dark-mode .assessment-chip{background:#22241e;border-color:#36392f;color:var(--ink)}
+body.dark-mode .assessment-chip.urgent{color:#edaa9b;border-color:#b85a4b;background:#2a1c18}
+body.dark-mode .assessment-chip.completed{background:#1d1f19;border-color:#36392f}
+body.dark-mode .urgent-tag{color:#edaa9b;border-color:#b85a4b;background:#2a1c18}
