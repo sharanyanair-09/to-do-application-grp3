@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
 import Task from '../models/Task.js';
+import {
+  calculateAssessment,
+  sortTasksByAssessment
+} from '../utils/smartAssessment.js';
 
 const TASK_STATUSES = ['Pending', 'In Progress', 'Completed'];
 const TASK_PRIORITIES = ['low', 'medium', 'high'];
@@ -100,13 +104,24 @@ export async function createTask(req, res) {
     data: task
   });
 }
-
 export async function getTasks(req, res) {
-  const tasks = await Task.find({ userId: req.user.id }).sort({ createdAt: -1 });
+  const tasks = await Task.find({ userId: req.user.id });
+
+  const assessedTasks = tasks.map(task => {
+    const assessment = calculateAssessment(task);
+
+    return {
+      ...task.toObject(),
+      assessment
+    };
+  });
+
+  const sortedTasks = sortTasksByAssessment(assessedTasks);
+
   return res.status(200).json({
     success: true,
     message: 'Tasks retrieved successfully',
-    data: tasks
+    data: sortedTasks
   });
 }
 
